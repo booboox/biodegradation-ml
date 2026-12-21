@@ -37,9 +37,10 @@ python3 -m pip install -r requirements.txt
 python3 -m pytest -q tests
 bash tools/run_analysis.sh --verify-only
 python3 tools/check_submission.py
+python3 -m tools.check_slide_charts
 ```
 
-快速核验从存档分数重算指标，交叉检查秩和检验与 BH 校正。最后一条命令核对论文和 PPT 的五张结果表及 11 页备注标题。以下命令完整重拟合，耗时主要来自 1,000 次重抽样。
+快速核验从存档分数重算指标，交叉检查秩和检验与 BH 校正。最后两条命令核对论文和 PPT 的五张结果表、11 页备注标题，以及六张图表的内嵌工作簿和统计结果。以下命令完整重拟合，耗时主要来自 1,000 次重抽样。
 
 ```bash
 bash tools/run_analysis.sh --server-fit
@@ -49,7 +50,9 @@ bash tools/run_analysis.sh --server-fit
 
 ## 生成论文与幻灯片
 
-如需重新排版，在仓库根目录执行以下命令。排版使用归档图和已核对的固定表值，不会自动替换为新一次实验的输出。更换数据后需同步更新文字、表格和图片。建议安装 Noto Sans CJK SC，PDF 转换需要 LibreOffice。
+汇报定稿在 WPS 演示中保存，并由 WPS 导出高清 PDF。第 2 页沿用开题原图。六张图表各带一份内嵌工作簿，可在 WPS 图表工具中编辑数据。幻灯片使用宋体（Songti SC）与苹方（PingFang SC），异机放映可直接使用 PDF。
+
+以下命令可从仓库根目录重建演示稿与论文，运行会替换同名文件。排版使用归档数据和固定表值，更换数据后请同步更新文字、表格和图片。论文使用 Noto Sans CJK SC。命令行 PDF 转换需要 LibreOffice，字体和图表布局可能与 WPS 略有差异。
 
 ```bash
 python3 -m pip install -r requirements-docs.txt
