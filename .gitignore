@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.lo_profile*/
+paper/rendered_old*/
+slides/rendered_old*/
+*.pyc
