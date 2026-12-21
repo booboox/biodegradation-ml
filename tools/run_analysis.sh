@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ "$#" == 0 || "${1:-}" == "--verify-only" ]]; then
-    exec python3 verify.py
+    python3 verify.py
+    exec python3 -m tools.check_course
 fi
 if [[ "$#" != 1 || "$1" != "--server-fit" ]]; then
     echo 'Usage: bash tools/run_analysis.sh [--verify-only | --server-fit]' >&2
@@ -31,5 +32,9 @@ python3 -u -m src.analysis --jobs "${JOBS:-2}" --out "$target/results"
 python3 -m src.explore --results "$target/results"
 python3 verify.py --results "$target/results"
 python3 -m src.figures --results "$target/results" --out "$target/figures"
+python3 -m src.interpretation --out "$target/interpretation"
+python3 tools/plot_importance.py --input "$target/interpretation" --out "$target/figures"
+python3 -m src.course_extensions --out "$target/results/course_extensions"
+python3 -m tools.check_course --main "$target/results" --extra "$target/results/course_extensions"
 date -u
 echo "Finished. Archived results/ and figures/ were left unchanged."

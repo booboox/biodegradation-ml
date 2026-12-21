@@ -5,3 +5,9 @@ __pycache__/
 paper/rendered_old*/
 slides/rendered_old*/
 *.pyc
+
+paper/rendered/
+slides/rendered/
+.build/run-*/
+.build/mpl/
+.DS_Store
