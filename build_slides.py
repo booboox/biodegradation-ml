@@ -351,17 +351,25 @@ label(s,6.79,5.15,5.9,'F1 和命中数差值区间包含零',rust,21)
 txt(s,.74,5.91,5.98,.47,'支持优先用随机森林给候选物排序。',17)
 txt(s,6.79,5.91,5.9,.47,'不能保证每次都多找回达标物。',17)
 
-s=slide('建议用随机森林排序，保留低分抽查','20% 核验名额下，随机森林找回 114 条达标物，约为随机抽取期望的 3.09 倍。',
-        '数据、代码与论文    github.com/booboox/biodegradation-ml')
-s.shapes.add_picture(str(ASSETS/'pipette.png'),I(9.00),I(1.7),height=I(4.98))
-for i,(title,one,two) in enumerate([
-    ('候选物怎么选','优先核验高分候选，含卤低分样本另留抽查名额。','名额变化可能改变模型排名，逻辑回归应保留作对照。'),
-    ('结论适用于哪里','当前证据只支持相近数据中的初筛，尚需前瞻验证。','模型无法确定具体的代谢通路、作用机制或降解速率。'),
-    ('AI 辅助与核验','ChatGPT 和 Codex 辅助编程、绘图与写作。','在 tcx 上复算指标，核实 BH 校正后有 36 项达标，纠正初稿误计。')]):
-    y=1.91+i*1.62
-    label(s,.73,y,8.5,title,teal if i==0 else navy,19)
-    txt(s,.73,y+.53,8.65,.43,one,16)
-    txt(s,.73,y+.98,8.65,.43,two,16)
+# 11 summary
+s=slide('从数据到筛选决策：一条完整证据链',
+        '同一份公开数据，经过数据隔离、模型比较、外部验证和不确定性检查。',
+        '最终建议    用随机森林辅助排序，保留逻辑回归作透明基线，低分候选继续抽查。')
+s.shapes.add_picture(str(ASSETS/'summary_chain.png'),I(.82),I(1.58),width=I(11.72),height=I(3.86))
+stages=[
+    ('01  数据','1,055 条开发记录\n41 个分子特征',navy),
+    ('02  验证','分层分组\n五折交叉验证',blue),
+    ('03  模型','LR / RF / NB\nLDA / SVM',teal),
+    ('04  外部','647 条清理记录\n185 条 RB',blue),
+    ('05  解释','置换重要性\nBH / BY 校正',teal),
+    ('06  决策','RF：114 / 129\n命中率 88.4%',rust),
+]
+for i,(head,body,col) in enumerate(stages):
+    x=.78+i*2.08
+    txt(s,x,5.43,1.88,.27,head,13,col,True,sans,A.CENTER)
+    txt(s,x,5.76,1.88,.52,body,13,body if False else muted,False,sans,A.CENTER)
+statement(s,6.37,'主结论　随机森林更适合候选物排序，但外部 F1 差值区间跨零，不能宣称稳定优于逻辑回归。',16)
+txt(s,10.30,6.82,1.52,.32,'THANKS',15,navy,True,'Georgia',A.RIGHT)
 notes=(OUT/'speaker-notes.md').read_text().split('## ')[1:]
 assert len(notes)==len(prs.slides)==11
 for s,note in zip(prs.slides,notes):
