@@ -260,30 +260,13 @@ label(s,.72,1.96,6,'分层分组五折交叉验证')
 table(s,.71,2.62,[1.11]+[.99]*5,2.91,[['划分','第 1 折','第 2 折','第 3 折','第 4 折','第 5 折']]+
       [[str(i)]+['验证' if j==i else '训练' for j in range(1,6)] for i in range(1,6)],14,cv=True)
 model_card(s,7.38,1.87,5.28,1.74,'逻辑回归　线性概率模型',blue)
-# Feature nodes → weighted sum → probability
-for yy,lab in [(2.53,'x₁'),(2.88,'x₂'),(3.23,'x₃')]:
-    node(s,7.66,yy,.28,lab,blue,9)
-    txt(s,7.99,yy-.01,.38,.27,'特征',11,muted)
-    arrow(s,8.48,yy+.14,8.91,yy+.14,blue,1.1)
-node(s,9.02,2.77,.65,'βᵀx',blue,12)
-arrow(s,9.72,3.10,10.19,3.10,navy,1.3)
-sh=s.shapes.add_shape(5,I(10.25),I(2.67),I(1.37),I(.86)); sh.fill.solid(); sh.fill.fore_color.rgb=rgb(pale); sh.line.color.rgb=rgb(teal); sh.line.width=Pt(1.4)
-tf=sh.text_frame; tf.clear(); tf.vertical_anchor=V.MIDDLE; p=tf.paragraphs[0]; p.alignment=A.CENTER; r=p.add_run(); r.text='P(RB)'; font(r,18,teal,True,'Georgia')
-txt(s,11.72,2.79,.72,.25,'阈值 0.50',11,muted)
-model_card(s,7.38,3.81,5.28,1.88,'随机森林　多棵树的集成',teal)
-# Three compact decision trees
-for base_x,score in [(7.68,'树 1'),(8.64,'树 2'),(9.60,'树 3')]:
-    node(s,base_x,4.34,.26,'?',teal,10)
-    node(s,base_x-.18,4.86,.22,'0',blue,8); node(s,base_x+.20,4.86,.22,'1',rust,8)
-    rule(s,base_x+.13,4.60,base_x-.07,4.85,teal,.9); rule(s,base_x+.13,4.60,base_x+.31,4.85,teal,.9)
-    txt(s,base_x-.18,5.13,.62,.22,score,10,muted,False,sans,A.CENTER)
-    arrow(s,base_x+.43,4.72,10.39,4.72,teal,.9)
-node(s,10.47,4.38,.67,'平均',teal,12)
-arrow(s,11.20,4.72,11.53,4.72,navy,1.2)
-sh=s.shapes.add_shape(5,I(11.52),I(4.28),I(.96),I(.86)); sh.fill.solid(); sh.fill.fore_color.rgb=rgb(pale); sh.line.color.rgb=rgb(teal); sh.line.width=Pt(1.2)
-tf=sh.text_frame; tf.clear(); tf.vertical_anchor=V.MIDDLE; p=tf.paragraphs[0]; p.alignment=A.CENTER; r=p.add_run(); r.text='P(RB)'; font(r,15,teal,True,'Georgia')
-txt(s,7.65,5.35,5,.22,'随机抽样、随机特征、平均预测',11,muted,False,sans,A.CENTER)
-statement(s,5.99,'分类看 F1，排序看平均精度（AP），固定名额看达标物命中数。')
+txt(s,7.60,2.23,4.7,.28,'特征加权 → 概率输出',13,muted,False,sans,A.CENTER)
+s.shapes.add_picture(str(ASSETS/'lr.png'),I(7.60),I(2.55),width=I(4.84),height=I(1.00))
+txt(s,7.60,3.42,4.7,.22,'L2 正则化　保持线性基线稳定',11,blue,True,sans,A.CENTER)
+model_card(s,7.38,3.75,5.28,2.15,'随机森林　多棵树的集成',teal)
+txt(s,7.60,4.16,4.7,.28,'多棵决策树 → 平均预测',13,muted,False,sans,A.CENTER)
+s.shapes.add_picture(str(ASSETS/'rf.png'),I(8.42),I(4.28),width=I(3.45),height=I(1.58))
+statement(s,6.18,'分类看 F1，排序看平均精度（AP），固定名额看达标物命中数。')
 
 s=slide('开发集上，逻辑回归少漏判，随机森林少误报','若全部判为未达标，准确率仍有 66.3%，却会漏掉全部 356 条达标记录。',
         '首轮结果合并全部折外预测计算。多数类基线没有预测为正的记录，精确率无定义。')
