@@ -194,6 +194,34 @@ def label(s,x,y,w,text,color=navy,size=19):
 def statement(s,y,text,sz=18):
     txt(s,.72,y,12,.5,text,sz,teal,True)
 
+def rule(s,x1,y1,x2,y2,color=grey,width=1.3,dash=None):
+    sh=s.shapes.add_connector(1,I(x1),I(y1),I(x2),I(y2))
+    sh.line.color.rgb=rgb(color); sh.line.width=Pt(width)
+    if dash:
+        sh.line.dash_style=dash
+    return sh
+
+def node(s,x,y,d,label_text,color=blue,fs=11):
+    sh=s.shapes.add_shape(9,I(x),I(y),I(d),I(d))
+    sh.fill.solid(); sh.fill.fore_color.rgb=rgb(color)
+    sh.line.color.rgb=rgb(white); sh.line.width=Pt(1)
+    tf=sh.text_frame; tf.clear(); tf.vertical_anchor=V.MIDDLE
+    p=tf.paragraphs[0]; p.alignment=A.CENTER
+    r=p.add_run(); r.text=label_text; font(r,fs,white,True,sans)
+    return sh
+
+def arrow(s,x1,y1,x2,y2,color=navy,width=1.5):
+    sh=rule(s,x1,y1,x2,y2,color,width)
+    sh.line.end_arrowhead=True
+    return sh
+
+def model_card(s,x,y,w,h,title_text,color):
+    sh=s.shapes.add_shape(5,I(x),I(y),I(w),I(h))
+    sh.fill.solid(); sh.fill.fore_color.rgb=rgb('F7FAFC')
+    sh.line.color.rgb=rgb('D7E2E8'); sh.line.width=Pt(1)
+    txt(s,x+.18,y+.11,w-.35,.3,title_text,17,color,True,serif)
+    return sh
+
 s=slide()
 s.shapes.add_picture(str(ASSETS/'glassware.png'),I(7.44),I(.86),width=I(5.54))
 txt(s,.78,.71,7.2,.42,'人工智能与数据科学：生物医药中的方法与实践',15,teal,True)
@@ -231,12 +259,30 @@ s=slide('两种模型用同一批留出样本比较','分层后按描述符组�
 label(s,.72,1.96,6,'分层分组五折交叉验证')
 table(s,.71,2.62,[1.11]+[.99]*5,2.91,[['划分','第 1 折','第 2 折','第 3 折','第 4 折','第 5 折']]+
       [[str(i)]+['验证' if j==i else '训练' for j in range(1,6)] for i in range(1,6)],14,cv=True)
-label(s,7.38,1.96,5,'逻辑回归',blue,20)
-txt(s,7.38,2.58,5.3,.45,'在训练折估计标准化参数，用 L2 惩罚',16)
-txt(s,7.38,3.04,5.3,.45,'限制系数波动，作为线性基线。',16)
-label(s,7.38,3.87,5,'随机森林',teal,20)
-txt(s,7.38,4.49,5.4,.45,'对 500 棵自助抽样树的预测取平均，',16)
-txt(s,7.38,4.95,5.4,.45,'捕捉非线性关系和特征之间的交互。',16)
+model_card(s,7.38,1.87,5.28,1.74,'逻辑回归　线性概率模型',blue)
+# Feature nodes → weighted sum → probability
+for yy,lab in [(2.53,'x₁'),(2.88,'x₂'),(3.23,'x₃')]:
+    node(s,7.66,yy,.28,lab,blue,9)
+    txt(s,7.99,yy-.01,.38,.27,'特征',11,muted)
+    arrow(s,8.48,yy+.14,8.91,yy+.14,blue,1.1)
+node(s,9.02,2.77,.65,'βᵀx',blue,12)
+arrow(s,9.72,3.10,10.19,3.10,navy,1.3)
+sh=s.shapes.add_shape(5,I(10.25),I(2.67),I(1.37),I(.86)); sh.fill.solid(); sh.fill.fore_color.rgb=rgb(pale); sh.line.color.rgb=rgb(teal); sh.line.width=Pt(1.4)
+tf=sh.text_frame; tf.clear(); tf.vertical_anchor=V.MIDDLE; p=tf.paragraphs[0]; p.alignment=A.CENTER; r=p.add_run(); r.text='P(RB)'; font(r,18,teal,True,'Georgia')
+txt(s,11.72,2.79,.72,.25,'阈值 0.50',11,muted)
+model_card(s,7.38,3.81,5.28,1.88,'随机森林　多棵树的集成',teal)
+# Three compact decision trees
+for base_x,score in [(7.68,'树 1'),(8.64,'树 2'),(9.60,'树 3')]:
+    node(s,base_x,4.34,.26,'?',teal,10)
+    node(s,base_x-.18,4.86,.22,'0',blue,8); node(s,base_x+.20,4.86,.22,'1',rust,8)
+    rule(s,base_x+.13,4.60,base_x-.07,4.85,teal,.9); rule(s,base_x+.13,4.60,base_x+.31,4.85,teal,.9)
+    txt(s,base_x-.18,5.13,.62,.22,score,10,muted,False,sans,A.CENTER)
+    arrow(s,base_x+.43,4.72,10.39,4.72,teal,.9)
+node(s,10.47,4.38,.67,'平均',teal,12)
+arrow(s,11.20,4.72,11.53,4.72,navy,1.2)
+sh=s.shapes.add_shape(5,I(11.52),I(4.28),I(.96),I(.86)); sh.fill.solid(); sh.fill.fore_color.rgb=rgb(pale); sh.line.color.rgb=rgb(teal); sh.line.width=Pt(1.2)
+tf=sh.text_frame; tf.clear(); tf.vertical_anchor=V.MIDDLE; p=tf.paragraphs[0]; p.alignment=A.CENTER; r=p.add_run(); r.text='P(RB)'; font(r,15,teal,True,'Georgia')
+txt(s,7.65,5.35,5,.22,'随机抽样、随机特征、平均预测',11,muted,False,sans,A.CENTER)
 statement(s,5.99,'分类看 F1，排序看平均精度（AP），固定名额看达标物命中数。')
 
 s=slide('开发集上，逻辑回归少漏判，随机森林少误报','若全部判为未达标，准确率仍有 66.3%，却会漏掉全部 356 条达标记录。',
